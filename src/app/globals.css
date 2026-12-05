@@ -1,0 +1,244 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Token terminal (dipakai langsung sebagai utilitas Tailwind) */
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-amber: var(--amber);
+  --color-cyan: var(--cyan);
+  --color-purple: var(--purple);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-edge: var(--edge);
+  --color-edge-2: var(--edge-2);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-track: var(--track);
+}
+
+:root {
+  --radius: 0rem;
+
+  /* Palet terminal institusional: near-black, sudut siku, garis tipis */
+  --background: #080808;
+  --foreground: #d8dce2;
+  --card: #0b0d10;
+  --card-foreground: #e8ebf0;
+  --popover: #0d1014;
+  --popover-foreground: #e8ebf0;
+  --primary: #ffb000;
+  --primary-foreground: #060708;
+  --secondary: #131a23;
+  --secondary-foreground: #e8ebf0;
+  --muted: #121822;
+  --muted-foreground: #6b7686;
+  --accent: #161d27;
+  --accent-foreground: #e8ebf0;
+  --destructive: #f6465d;
+  --border: #1e232b;
+  --input: #1e232b;
+  --ring: #3a4654;
+  --chart-1: #ffb000;
+  --chart-2: #2ebd85;
+  --chart-3: #f6465d;
+  --chart-4: #98a2b0;
+  --chart-5: #e8ebf0;
+  --sidebar: #0b0d10;
+  --sidebar-foreground: #e8ebf0;
+  --sidebar-primary: #ffb000;
+  --sidebar-primary-foreground: #060708;
+  --sidebar-accent: #161d27;
+  --sidebar-accent-foreground: #e8ebf0;
+  --sidebar-border: #1e232b;
+  --sidebar-ring: #3a4654;
+
+  /* Token semantik */
+  --up: #2ebd85;
+  --down: #f6465d;
+  --amber: #ffb000;
+  --cyan: #38c8dc;
+  --purple: #a684f8;
+  --ink: #d8dce2;
+  --ink-2: #929ca8;
+  --ink-3: #646e7a;
+  --ink-4: #464e58;
+  --edge: #1e2228;
+  --edge-2: #2a3038;
+  --panel: #0b0b0c;
+  --panel-2: #101113;
+  --track: #1a1e24;
+}
+
+.dark {
+  --background: #080808;
+  --foreground: #d8dce2;
+  --card: #0b0b0c;
+  --card-foreground: #d8dce2;
+  --popover: #0d0e10;
+  --popover-foreground: #d8dce2;
+  --primary: #ffb000;
+  --primary-foreground: #080808;
+  --secondary: #121418;
+  --secondary-foreground: #d8dce2;
+  --muted: #121418;
+  --muted-foreground: #646e7a;
+  --accent: #16191e;
+  --accent-foreground: #d8dce2;
+  --destructive: #f6465d;
+  --border: #1e2228;
+  --input: #1e2228;
+  --ring: #3a4654;
+  --chart-1: #ffb000;
+  --chart-2: #2ebd85;
+  --chart-3: #f6465d;
+  --chart-4: #38c8dc;
+  --chart-5: #a684f8;
+  --sidebar: #0b0b0c;
+  --sidebar-foreground: #d8dce2;
+  --sidebar-primary: #ffb000;
+  --sidebar-primary-foreground: #080808;
+  --sidebar-accent: #16191e;
+  --sidebar-accent-foreground: #d8dce2;
+  --sidebar-border: #1e2228;
+  --sidebar-ring: #3a4654;
+  --radius: 0rem;
+}
+
+/* Scrollbar tipis gaya terminal */
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: #232b36;
+  border-radius: 3px;
+}
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: #2e3742;
+}
+.custom-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #232b36 transparent;
+}
+
+::selection {
+  background: rgba(255, 176, 0, 0.25);
+}
+
+/* Header seksi gaya terminal: kecil kapital + warna kategori (amber/cyan/purple) */
+.sec-head {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.sec-head-cyan { color: var(--cyan); }
+.sec-head-purple { color: var(--purple); }
+.sec-head-green { color: var(--up); }
+.sec-head-red { color: var(--down); }
+.sec-head-dim { color: var(--ink-3); }
+
+/* Baris label:nilai gaya Fincept */
+.kv {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.kv > .k {
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* Angka terminal: monospace + tabular agar kolom lurus */
+.tnum {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Ticker tape berjalan */
+@keyframes tape-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.tape-track {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: tape-scroll 90s linear infinite;
+}
+.tape-track:hover { animation-play-state: paused; }
+
+@keyframes blink-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.dot-live { animation: blink-dot 2s ease-in-out infinite; }
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 12px;
+    font-feature-settings: "tnum" 0;
+  }
+  /* Sudut siku untuk semua komponen shadcn */
+  *, ::before, ::after {
+    border-radius: 0 !important;
+  }
+}
