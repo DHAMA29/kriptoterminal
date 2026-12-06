@@ -326,7 +326,7 @@ export function BottomPanel({
           <div className="flex h-full min-h-0">
             <div className="w-[240px] shrink-0 border-r border-edge px-3 py-2">
               <h3 className="sec-head sec-head-red mb-1">
-                AGREGAT {liq.status === 'live' ? <span className="text-up">● LIVE</span> : liq.status === 'connecting' ? <span className="text-amber">● SYNC</span> : <span className="text-down">● PUTUS</span>}
+                AGREGAT {liq.status === 'live' ? <span className="text-up">● LIVE</span> : liq.status === 'connecting' || liq.status === 'idle' ? <span className="text-amber">● SYNC{liq.status === 'idle' ? ' · NODATA' : ''}</span> : <span className="text-down">● PUTUS</span>}
               </h3>
               <div className="space-y-0">
                 {liq.windows.map((w) => (

@@ -9,7 +9,7 @@
 import type { Candle } from './binance';
 import { isNum } from './data-status';
 
-const UA = 'Mozilla/5.0 (compatible; KriptoTerminal/1.0; +research)';
+const UA = "Mozilla/5.0 (compatible; SkandinaviaProject/1.0; +research)";
 
 async function getJson<T>(url: string, timeoutMs = 15000): Promise<T> {
   const ctrl = new AbortController();

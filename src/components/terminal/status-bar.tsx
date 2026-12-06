@@ -31,8 +31,8 @@ export function StatusBar({
     <footer className="flex h-6 shrink-0 items-center justify-between gap-3 border-t border-edge bg-panel-2 px-3 font-mono text-[9px] tracking-[0.06em] text-ink-4">
       <div className="flex min-w-0 items-center gap-3">
         {ws && (
-          <span className={demo ? 'text-amber' : ws === 'live' ? 'text-up' : 'text-down'}>
-            WS {demo ? 'SIMULASI' : ws.toUpperCase()}
+          <span className={demo ? 'text-amber' : ws === 'live' ? 'text-up' : ws === 'idle' || ws === 'connecting' ? 'text-amber' : 'text-down'}>
+            WS {demo ? 'SIMULASI' : ws === 'idle' ? 'NODATA' : ws.toUpperCase()}
           </span>
         )}
         <span>

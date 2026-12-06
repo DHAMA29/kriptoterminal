@@ -217,8 +217,7 @@ export function InstrumentsTable({
         </table>
       </div>
       <p className="border-t border-edge px-3 py-1 font-mono text-[9px] leading-relaxed text-ink-4">
-        OI hanya dihitung untuk 6 aset utama (BTC, ETH, SOL, BNB, XRP, DOGE) — simbol lain menampilkan '—', bukan 0. Market cap dari
-        CoinGecko untuk koin terpetakan. Klik baris untuk memakai simbol di panel Order Book, L/S &amp; Peta Likuidasi.
+        OI: 6 aset utama · mcap: CoinGecko · klik baris untuk ganti simbol.
       </p>
     </div>
   );

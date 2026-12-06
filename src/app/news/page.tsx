@@ -42,7 +42,7 @@ export default function NewsPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <NavBar demo={demo} ws="connecting" query="" onQuery={() => {}} onSearchEnter={() => {}} />
+      <NavBar demo={demo} />
 
       <div className="flex h-9 shrink-0 items-center gap-2 border-b border-edge bg-panel-2 px-3">
         <span className="sec-head sec-head-red">NEWS WIRE</span>

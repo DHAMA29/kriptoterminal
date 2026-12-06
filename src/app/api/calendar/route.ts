@@ -75,7 +75,7 @@ export async function GET(req: Request): Promise<NextResponse> {
         signal: AbortSignal.timeout(10000),
         cache: 'no-store',
         headers: {
-          'User-Agent': 'Mozilla/5.0 (compatible; KriptoTerminal/1.0; +calendar)',
+          'User-Agent': 'Mozilla/5.0 (compatible; SkandinaviaProject/1.0; +calendar)',
           Accept: 'application/json,text/plain,*/*',
         },
       });

@@ -1,7 +1,7 @@
 'use client';
 
 // ============================================================
-// KRIPTOTERMINAL — HALAMAN UTAMA (Terminal Dashboard)
+// SKANDINAVIA PROJECT — HALAMAN UTAMA (Terminal Dashboard)
 // ------------------------------------------------------------
 // Layout multi-panel ala Bloomberg/Eikon:
 //   NAV atas + ticker tape
@@ -13,7 +13,8 @@
 // Panel kiri/kanan/bawah bisa diresize (drag), tersimpan di localStorage.
 // ============================================================
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { ChartPanel } from '@/components/terminal/chart-panel';
 import { BottomPanel } from '@/components/terminal/bottom-panel';
 import { LeftPanel } from '@/components/terminal/left-panel';
@@ -27,7 +28,7 @@ import { isDemoActive } from '@/lib/demo';
 import { analysisTf } from '@/lib/binance';
 import { clampNum } from '@/lib/format';
 
-const LS_KEY = 'kriptoterminal.layout';
+const LS_KEY = 'skandinavia.layout';
 
 interface Layout {
   leftW: number;
@@ -38,6 +39,14 @@ interface Layout {
 const DEFAULT_LAYOUT: Layout = { leftW: 252, rightW: 322, bottomH: 230 };
 
 export default function TerminalPage() {
+  return (
+    <Suspense>
+      <TerminalInner />
+    </Suspense>
+  );
+}
+
+function TerminalInner() {
   const [demo, setDemo] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setDemo(isDemoActive()), 0);
@@ -45,7 +54,14 @@ export default function TerminalPage() {
   }, []);
 
   const t = useTerminal(demo);
-  const [query, setQuery] = useState('');
+  const searchParams = useSearchParams();
+
+  // dukung deep-link simbol dari pencari navbar halaman lain: /?sym=ETHUSDT
+  useEffect(() => {
+    const s = searchParams.get('sym');
+    if (s) t.setSymbol(s.toUpperCase());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
   const [layout, setLayout] = useState<Layout>(DEFAULT_LAYOUT);
 
   // muat layout tersimpan setelah mount (hindari mismatch SSR)
@@ -70,16 +86,6 @@ export default function TerminalPage() {
     }
   }, []);
 
-  const onSearchEnter = useCallback(() => {
-    const q = query.trim();
-    if (!q) return;
-    const match = t.tickersAll.find((tk) => tk.symbol === q) ?? t.tickersAll.find((tk) => tk.symbol.includes(q));
-    if (match) {
-      t.setSymbol(match.symbol);
-      setQuery('');
-    }
-  }, [query, t]);
-
   // notional OI terakhir (OI base × harga) untuk header chart
   const oiUsd = useMemo(() => {
     if (t.oiHist.length === 0 || t.candles.length === 0) return null;
@@ -90,7 +96,7 @@ export default function TerminalPage() {
 
   return (
     <div className="flex flex-col bg-background lg:h-screen lg:overflow-hidden">
-      <NavBar demo={demo} ws={t.liq.status} query={query} onQuery={setQuery} onSearchEnter={onSearchEnter} />
+      <NavBar demo={demo} ws={t.liq.status} onPickSymbol={t.setSymbol} />
       <TickerTape tickers={t.tickersAll} fng={t.fng} news={t.news} />
 
       {/* AREA PANEL UTAMA */}
@@ -102,7 +108,6 @@ export default function TerminalPage() {
           fng={t.fng}
           symbol={t.symbol}
           onSelect={t.setSymbol}
-          query={query}
         />
 
         {/* desktop: panel kiri ber-lebar tetap + resizer */}
@@ -114,7 +119,6 @@ export default function TerminalPage() {
             fng={t.fng}
             symbol={t.symbol}
             onSelect={t.setSymbol}
-            query={query}
           />
         </div>
         <VResizer

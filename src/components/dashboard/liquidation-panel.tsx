@@ -22,7 +22,7 @@ function WindowStat({ w, symbol }: { w: LiqWindow; symbol: string }) {
           {WIN_LABEL[w.key] ?? w.key}
         </span>
         <span className="font-mono text-[13px] font-semibold tabular-nums text-ink">
-          {total > 0 ? fmtUsd(total) : '$0'}
+          {total > 0 ? fmtUsd(total) : '—'}
         </span>
       </div>
       {/* bar long (merah) vs short (hijau) */}
@@ -34,9 +34,9 @@ function WindowStat({ w, symbol }: { w: LiqWindow; symbol: string }) {
         <span className="text-down">L {fmtUsd(w.longUsd)} · {w.longCount}x</span>
         <span className="text-up">S {fmtUsd(w.shortUsd)} · {w.shortCount}x</span>
       </div>
-      {!covered && (
+      {!covered && total > 0 && (
         <div className="mt-1 text-[9px] leading-tight text-amber/90">
-          data terkumpul {fmtDuration(w.coveredMs)} dari {WIN_LABEL[w.key] ?? w.key} — menunggu penuh
+          cakupan {fmtDuration(w.coveredMs)} / {WIN_LABEL[w.key] ?? w.key}
         </div>
       )}
       <div className="sr-only">
@@ -60,8 +60,20 @@ export function LiquidationPanel({
   symbol: string;
   openedAt: number;
 }) {
-  const dot = status === 'live' ? 'bg-up' : status === 'connecting' ? 'bg-amber' : 'bg-down';
-  const statusText = status === 'live' ? 'WS Live' : status === 'connecting' ? 'Menyambung…' : 'Terputus';
+  const dot =
+    status === 'live'
+      ? 'bg-up'
+      : status === 'connecting' || status === 'idle'
+        ? 'bg-amber'
+        : 'bg-down';
+  const statusText =
+    status === 'live'
+      ? 'WS Live'
+      : status === 'idle'
+        ? 'Terhubung — menunggu data'
+        : status === 'connecting'
+          ? 'Menyambung…'
+          : 'Terputus';
 
   return (
     <Card className="border-edge bg-panel">
@@ -82,10 +94,8 @@ export function LiquidationPanel({
           {windows.map((w) => (
             <WindowStat key={w.key} w={w} symbol={symbol} />
           ))}
-          <div className="col-span-2 text-[10px] leading-relaxed text-ink-4 md:col-span-4">
-            Dihitung dari stream publik <span className="font-mono">@forceOrder</span> Binance sejak
-            halaman dibuka ({fmtDuration(Date.now() - openedAt)}). Merah = posisi long dilikuidasi
-            (forced selling), hijau = posisi short dilikuidasi (short squeeze).
+          <div className="col-span-2 text-[10px] text-ink-4 md:col-span-4">
+            WS @forceOrder Binance · sejak halaman dibuka · merah = long likuidasi, hijau = short likuidasi
           </div>
         </div>
 
@@ -97,7 +107,7 @@ export function LiquidationPanel({
           <div className="max-h-56 overflow-y-auto rounded border border-edge bg-panel-2 custom-scroll lg:max-h-72">
             {feed.length === 0 ? (
               <div className="px-3 py-6 text-center text-[11px] text-ink-4">
-                Belum ada liquidasi sejak halaman dibuka — keadaan pasar tenang.
+                Belum ada likuidasi — menunggu cetakan pertama dari stream.
               </div>
             ) : (
               <ul>

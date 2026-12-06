@@ -2,14 +2,15 @@
 
 // SEKSI 1 — MARKET OVERVIEW CRYPTO (strip metrik global, bukan kartu besar):
 // total mcap, dominansi BTC/ETH, volume 24j Binance, OI 6 aset utama
-// (cakupan diungkap), likuidasi 24j (WS sejak halaman dibuka — jujur),
-// Fear & Greed + zona, sentimen funding. Semua sel menampilkan '—' saat
-// sumber mati (tidak pernah 0 palsu).
+// (cakupan diungkap), likuidasi WS sejak halaman dibuka (jujur: '—' bila
+// belum ada cetakan), Fear & Greed speedometer mini, sentimen funding.
+// Semua sel menampilkan '—' saat sumber mati (tidak pernah 0 palsu).
 
 import { cn } from '@/lib/utils';
-import { fmtNum, fmtPct, fmtUsd, fngZoneId } from '@/lib/format';
+import { fmtNum, fmtPct, fmtUsd, fngColor } from '@/lib/format';
 import { isNum } from '@/lib/conn';
 import { StatusPill, UpdatedAt } from '@/components/terminal/status';
+import { FngSpeedometer } from '@/components/terminal/fng-speedometer';
 import type { useCryptoPage } from '@/hooks/use-crypto-page';
 
 type CryptoPage = ReturnType<typeof useCryptoPage>;
@@ -38,26 +39,26 @@ export function OverviewStrip({
       <Cell
         label="TOTAL MCAP"
         big={g && isNum(g.totalUsd) ? fmtUsd(g.totalUsd) : '—'}
-        sub={g && isNum(g.changePct24h) ? `24J ${fmtPct(g.changePct24h)}` : t.global.status === 'connecting' ? 'COINGECKO: MENUNGGU' : `COINGECKO: ${t.global.status === 'error' ? 'OFFLINE (TIDAK DIKARANG)' : 'TANPA DATA'}`}
+        sub={g && isNum(g.changePct24h) ? `24J ${fmtPct(g.changePct24h)}` : 'COINGECKO: MENUNGGU'}
         tone={g && isNum(g.changePct24h) ? (g.changePct24h >= 0 ? 'text-up' : 'text-down') : 'text-ink'}
         right={<UpdatedAt at={t.global.at} status={t.global.status} />}
       />
       <Cell
         label="DOMINANSI BTC / ETH"
         big={g && isNum(g.btcDominance) ? `${fmtNum(g.btcDominance, 1)}%` : '—'}
-        sub={g && isNum(g.ethDominance) ? `ETH ${fmtNum(g.ethDominance, 1)}%` : t.global.status === 'connecting' ? 'COINGECKO: MENUNGGU' : 'COINGECKO: TANPA DATA'}
+        sub={g && isNum(g.ethDominance) ? `ETH ${fmtNum(g.ethDominance, 1)}%` : 'COINGECKO: MENUNGGU'}
         tone="text-amber"
       />
       <Cell
-        label="VOLUME 24J (BINANCE FUTURES)"
+        label="VOLUME 24J FUTURES"
         big={vol24 > 0 ? fmtUsd(vol24) : '—'}
-        sub={`${t.instruments.length} SIMBOL USDT-M`}
+        sub={`${t.instruments.length} SIMBOL`}
         right={<UpdatedAt at={t.tickers.at} status={t.tickers.status} />}
       />
       <Cell
-        label="OPEN INTEREST (6 ASET UTAMA)"
+        label="OPEN INTEREST"
         big={oi && oi.covered > 0 ? fmtUsd(oi.usd) : '—'}
-        sub={oi ? `CAKUPAN ${oi.covered}/${oi.requested} SIMBOL${oi.covered === 0 ? ' — SEMUA REQUEST GAGAL' : ''}` : 'BINANCE: MENUNGGU'}
+        sub={oi ? `CAKUPAN ${oi.covered}/${oi.requested}` : 'BINANCE: MENUNGGU'}
         badge={
           oi ? (
             <span className={cn('font-mono text-[8px] tracking-[0.08em]', oi.covered === oi.requested ? 'text-up' : 'text-amber')}>
@@ -68,29 +69,36 @@ export function OverviewStrip({
         right={<UpdatedAt at={t.oiAgg.at} status={t.oiAgg.status} />}
       />
       <Cell
-        label="LIKUIDASI 24J (SEJAK DIBUKA)"
-        big={fmtUsd(liq24hUsd)}
-        sub={`${liqCount} EVENT · WS FORCEORDER`}
+        label="LIKUIDASI (SEJAK DIBUKA)"
+        big={liqCount > 0 ? fmtUsd(liq24hUsd) : '—'}
+        sub={liqCount > 0 ? `${liqCount} EVENT` : 'MENUNGGU CETAKAN…'}
         tone={t.liq.status === 'live' ? 'text-ink' : 'text-amber'}
-        badge={<StatusPill status={t.liq.status === 'live' ? 'live' : t.liq.status === 'connecting' ? 'connecting' : 'error'} />}
+        badge={
+          <StatusPill
+            status={
+              t.liq.status === 'live' ? 'live' : t.liq.status === 'connecting' || t.liq.status === 'idle' ? 'connecting' : 'error'
+            }
+          />
+        }
       />
       <Cell
         label="FEAR & GREED"
         big={fng && isNum(fng.value) ? String(fng.value) : '—'}
-        sub={fng && isNum(fng.value) ? fngZoneId(fng.value) : 'SUMBER OFFLINE — TIDAK DIKARANG'}
         tone={fng && isNum(fng.value) ? (fng.value >= 55 ? 'text-up' : fng.value < 45 ? 'text-down' : 'text-amber') : 'text-ink'}
+        speedo={fng && isNum(fng.value) ? <FngSpeedometer value={fng.value} size={70} labels={false} showValue={false} /> : undefined}
+        sub={fng && isNum(fng.value) ? <span style={{ color: fngColor(fng.value) }}>alternative.me</span> : 'SUMBER OFFLINE'}
         right={<UpdatedAt at={t.fng.at} status={t.fng.status} />}
       />
       <Cell
-        label="SENTIMEN DERIVATIF (FUNDING)"
+        label="SENTIMEN FUNDING"
         big={
           fundingAvg !== null
             ? fundingAvg >= 0
-              ? 'LONG MEMBAYAR'
-              : 'SHORT MEMBAYAR'
+              ? 'LONG BAYAR'
+              : 'SHORT BAYAR'
             : '—'
         }
-        sub={fundingAvg !== null ? `RERATA FUNDING BINANCE ${fmtPct(fundingAvg * 100, 4)}/8J` : t.premiumAll.status === 'connecting' ? 'DATA FUNDING: MENUNGGU' : 'DATA FUNDING: SUMBER GAGAL'}
+        sub={fundingAvg !== null ? `RERATA ${fmtPct(fundingAvg * 100, 4)}/8J` : 'BINANCE: MENUNGGU'}
         tone={fundingAvg !== null ? (fundingAvg >= 0 ? 'text-down' : 'text-up') : 'text-ink'}
         right={<UpdatedAt at={t.premiumAll.at} status={t.premiumAll.status} />}
       />
@@ -105,6 +113,7 @@ function Cell({
   tone = 'text-ink',
   badge,
   right,
+  speedo,
 }: {
   label: string;
   big: React.ReactNode;
@@ -112,6 +121,7 @@ function Cell({
   tone?: string;
   badge?: React.ReactNode;
   right?: React.ReactNode;
+  speedo?: React.ReactNode;
 }) {
   return (
     <div className="min-w-0 border-r border-edge px-3 py-2 last:border-r-0">
@@ -119,9 +129,12 @@ function Cell({
         <span className="truncate font-mono text-[9px] tracking-[0.12em] text-ink-3">{label}</span>
         {badge}
       </div>
-      <div className={cn('tnum truncate text-[15px] font-semibold leading-tight', tone)}>{big}</div>
+      <div className="flex items-center gap-2">
+        <div className={cn('tnum min-w-0 flex-1 truncate text-[15px] font-semibold leading-tight', tone)}>{big}</div>
+        {speedo && <div className="shrink-0">{speedo}</div>}
+      </div>
       <div className="flex items-baseline justify-between gap-2">
-        {sub ? <div className="tnum truncate text-[9px] text-ink-4">{sub}</div> : <span />}
+        {sub ? <div className="tnum min-w-0 flex-1 truncate text-[9px] text-ink-4">{sub}</div> : <span />}
         {right}
       </div>
     </div>

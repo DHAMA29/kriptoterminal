@@ -16,9 +16,9 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "KriptoTerminal — Terminal Riset Kripto & Saham Institusional",
+  title: "Skandinavia Project — Terminal Riset Crypto, Forex & Saham",
   description:
-    "Terminal trading bergaya Bloomberg: halaman kripto (multi-panel data-dense, candlestick multi-timeframe, indikator teknikal, skor komposit derivatif anti-bias, order book, peta likuidasi estimasi, whale on-chain) dan halaman saham (indeks global & IHSG, instrumen US/IDX, analisis teknikal, berita). Semua angka dari data nyata — tanpa data palsu.",
+    "Terminal data bergaya Bloomberg: crypto (multi-panel, candlestick multi-timeframe, skor komposit derivatif, peta likuidasi, whale on-chain), forex (XAUUSD & berita), saham (indeks global & IHSG), kalender ekonomi berdampak. Semua angka dari data nyata — tanpa data palsu.",
   keywords: [
     "bitcoin",
     "crypto terminal",

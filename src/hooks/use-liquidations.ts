@@ -3,6 +3,8 @@
 // Liquidasi real-time dari stream publik Binance <simbol>@forceOrder (WebSocket).
 // Catatan jujur data: riwayat liquidasi Binance tidak tersedia via REST publik,
 // jadi agregasi hanya mencakup sejak halaman dibuka (ditampilkan apa adanya).
+// Status jujur: 'idle' = WS terbuka tapi BELUM ADA data mengalir (Binance
+// kadang senyap berjam-jam / throttled) — TIDAK boleh ditampilkan LIVE.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { demoLiqEvents } from '@/lib/demo';
@@ -38,12 +40,14 @@ export interface LiqWindow {
   shortCount: number;
 }
 
-export type WsStatus = 'connecting' | 'live' | 'closed';
+export type WsStatus = 'connecting' | 'idle' | 'live' | 'closed';
 
 export function useLiquidations(symbol: string, demo: boolean) {
   // symbol 'ALL' → stream !forceOrder@arr (likuidasi SEMUA simbol sekaligus).
   const [events, setEvents] = useState<LiqEvent[]>([]);
   const [status, setStatus] = useState<WsStatus>('connecting');
+  // harga cetakan terakhir per simbol — fallback bila event datang tanpa harga
+  const lastPxRef = useRef<Map<string, number>>(new Map());
   const openedAtRef = useRef<number | null>(null);
   if (openedAtRef.current === null) openedAtRef.current = Date.now();
 
@@ -62,6 +66,7 @@ export function useLiquidations(symbol: string, demo: boolean) {
     const connect = () => {
       if (disposed) return;
       setStatus('connecting');
+      let gotData = false; // pesan pertama dari stream → baru boleh 'live'
       const stream = symbol === 'ALL' ? '!forceOrder@arr' : `${symbol.toLowerCase()}@forceOrder`;
       try {
         ws = new WebSocket(`wss://fstream.binance.com/stream?streams=${stream}`);
@@ -71,9 +76,14 @@ export function useLiquidations(symbol: string, demo: boolean) {
       }
       ws.onopen = () => {
         retry = 0;
-        setStatus('live');
+        // terbuka ≠ data mengalir: tunggu pesan pertama sebelum boleh 'live'
+        setStatus('idle');
       };
       ws.onmessage = (ev) => {
+        if (!gotData) {
+          gotData = true;
+          setStatus('live');
+        }
         try {
           const msg = JSON.parse(ev.data as string) as {
             data?: unknown;
@@ -87,13 +97,14 @@ export function useLiquidations(symbol: string, demo: boolean) {
             const o = (item as { o?: Record<string, string | number> }).o;
             if (!o) continue;
             const qty = Number(o.q);
-            const avgPrice = Number(o.ap) || Number(o.p);
+            const avgPrice = Number(o.ap) || Number(o.p) || lastPxRef.current.get(String(o.s ?? symbol)) || 0;
             const filled = Number(o.z) || qty;
             const usd = (filled > 0 ? filled : qty) * (avgPrice || 0);
             const ts = Number(o.T) || Date.now();
             const side: 'long' | 'short' = o.S === 'SELL' ? 'long' : 'short';
             const sym = String(o.s ?? symbol);
             if (!(usd > 0)) continue;
+            if (avgPrice > 0) lastPxRef.current.set(sym, avgPrice);
             setEvents((prev) => {
               const next = prev.concat({
                 id: `${ts}-${sym}-${qty.toFixed(6)}`,

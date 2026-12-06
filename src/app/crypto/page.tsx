@@ -3,12 +3,10 @@
 // ============================================================
 // HALAMAN /CRYPTO — PUSAT DATA KRIPTO (multi-seksi, vertikal scroll)
 // ------------------------------------------------------------
-// Urutan sesuai spesifikasi: Market Overview → Instruments → News &
-// Intelligence → Long vs Short → Order Book & Depth → Peta Likuidasi
-// (estimasi) → Whale & Wallet Tracking.
+// Urutan sesuai spesifikasi: Market Overview → Makro → Instruments →
+// Long vs Short → Order Book → Peta Likuidasi → Whale → Berita.
 // Navigasi: navbar sticky global + bar anchor seksi (scroll-spy).
-// Aturan data: setiap seksi membawa StatusPill + timestamp sumbernya;
-// tidak ada angka palsu, tidak ada 0 pengganti data.
+// Aturan data: '—' bila sumber offline — tidak pernah 0 palsu.
 // ============================================================
 
 import { useEffect, useMemo, useState } from 'react';
@@ -71,14 +69,7 @@ export default function CryptoPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <NavBar
-        sticky
-        demo={demo}
-        ws={t.liq.status}
-        query=""
-        onQuery={() => {}}
-        onSearchEnter={() => {}}
-      />
+      <NavBar sticky demo={demo} ws={t.liq.status} onPickSymbol={t.setSymbol} />
       <SectionNav links={SECTIONS} />
       <TickerTape tickers={t.tickers.data ?? []} fng={t.fng.data} news={t.news.data} />
 
@@ -105,11 +96,6 @@ export default function CryptoPage() {
           id="overview"
           title="1 · MARKET OVERVIEW"
           tone="amber"
-          right={
-            <span className="font-mono text-[9px] text-ink-4">
-              SEMUA NILAI '—' BERARTI SUMBER OFFLINE — TIDAK PERNAH 0 PALSU
-            </span>
-          }
         >
           <OverviewStrip t={t} liq24hUsd={liq24hUsd} liqCount={liqCount} updatedAt={pageUpdatedAt} />
         </PageSection>
@@ -118,11 +104,6 @@ export default function CryptoPage() {
           id="macro"
           title="2 · MAKRO GLOBAL — PENGGERAK PASAR"
           tone="purple"
-          right={
-            <span className="font-mono text-[9px] text-ink-4">
-              SETIAP KARTU MEMBAWA PENJELASAN “KENAPA PENTING UNTUK CRYPTO” — KONTEKS, BUKAN SINYAL
-            </span>
-          }
         >
           <MacroPanel m={t.macro.data} at={t.macro.at} status={t.macro.status} />
         </PageSection>
@@ -144,11 +125,6 @@ export default function CryptoPage() {
           id="longshort"
           title={`4 · LONG VS SHORT — ${t.symbol.replace('USDT', '')}`}
           tone="purple"
-          right={
-            <span className="font-mono text-[9px] text-ink-4">
-              % DARI RASIO R: LONG% = R/(1+R) — TANPA INTERPRETASI
-            </span>
-          }
         >
           <LongShortPanel t={t} />
         </PageSection>
@@ -157,7 +133,6 @@ export default function CryptoPage() {
           id="orderbook"
           title={`5 · ORDER BOOK & KEDALAMAN — ${t.symbol.replace('USDT', '')}`}
           tone="green"
-          right={<span className="font-mono text-[9px] text-ink-4">POLL 5 DTK · BID HIJAU / ASK MERAH</span>}
         >
           <BookDepth t={t} />
         </PageSection>
@@ -168,7 +143,7 @@ export default function CryptoPage() {
           tone="red"
           right={
             <span className="font-mono text-[9px] text-ink-4">
-              ESTIMASI MODEL + COINGLASS (TAUTAN) + CETAKAN ASLI REALTIME — SUMBER DIBEDAKAN EKSPLISIT
+              MODEL ESTIMASI · CETAKAN ASLI WS · COINGLASS
             </span>
           }
         >
@@ -183,11 +158,6 @@ export default function CryptoPage() {
           id="whale"
           title="7 · WHALE & WALLET TRACKING (ON-CHAIN)"
           tone="amber"
-          right={
-            <span className="font-mono text-[9px] text-ink-4">
-              BADGE BERDASARKAN POLA PERILAKU — BUKAN NOMINAL SAJA
-            </span>
-          }
         >
           <WhaleFeed t={t} />
         </PageSection>
@@ -196,7 +166,6 @@ export default function CryptoPage() {
           id="news"
           title="8 · BERITA & MARKET INTELLIGENCE"
           tone="cyan"
-          right={<span className="font-mono text-[9px] text-ink-4">KLASIFIKASI KATA KUNCI DETERMINISTIK + TERJEMAHAN LLM</span>}
         >
           <NewsIntel t={t} />
         </PageSection>

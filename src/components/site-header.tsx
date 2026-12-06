@@ -7,5 +7,5 @@ import { NavBar } from '@/components/terminal/nav-bar';
 import type { WsStatus } from '@/hooks/use-liquidations';
 
 export function SiteHeader({ demo, ws = 'connecting' }: { demo: boolean; ws?: WsStatus }) {
-  return <NavBar demo={demo} ws={ws} query="" onQuery={() => {}} onSearchEnter={() => {}} />;
+  return <NavBar demo={demo} ws={ws} />;
 }

@@ -120,7 +120,7 @@ async function fetchDominance(): Promise<{
     const res = await fetch('https://api.coinpaprika.com/v1/global', {
       signal: AbortSignal.timeout(9000),
       cache: 'no-store',
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; KriptoTerminal/1.0)' },
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SkandinaviaProject/1.0)' },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const g = (await res.json()) as PaprikaGlobal;
@@ -137,7 +137,7 @@ async function fetchDominance(): Promise<{
     const res = await fetch('https://api.coingecko.com/api/v3/global', {
       signal: AbortSignal.timeout(9000),
       cache: 'no-store',
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; KriptoTerminal/1.0)' },
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SkandinaviaProject/1.0)' },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const g = (await res.json()) as CgGlobal;

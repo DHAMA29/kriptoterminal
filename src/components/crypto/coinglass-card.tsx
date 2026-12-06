@@ -27,20 +27,10 @@ export function CoinglassCard() {
             <span className="border border-amber/60 px-1.5 py-px font-mono text-[8px] tracking-[0.14em] text-amber">
               COINGLASS · REALTIME
             </span>
-            <span className="border border-edge px-1.5 py-px font-mono text-[8px] tracking-[0.14em] text-ink-4">
-              PEMBLOK IFRAME DIUNGKAP
-            </span>
           </div>
           <p className="font-mono text-[10px] leading-relaxed text-ink-3">
-            Peta likuidasi agregat lintas-exchange milik Coinglass <span className="text-ink">tidak dapat disematkan
-            langsung di halaman ini</span> — Coinglass mengirim header <span className="text-amber">X-Frame-Options:
-            SAMEORIGIN</span> yang memblokir iframe dari domain lain (diperiksa langsung ke server mereka). Gunakan
-            tautan di samping untuk membuka peta resmi (diperbarui realtime oleh Coinglass, gratis, tanpa login).
-          </p>
-          <p className="mt-1.5 font-mono text-[9px] leading-relaxed text-ink-4">
-            DI TERMINAL INI SEBAGAI GANTI: (1) PETA LIKUIDASI (ESTIMASI) di atas — model dari volume + OI aktif;
-            (2) CETAKAN LIKUIDASI ASLI di bawah — stream forceOrder Binance langsung, akumulasi realtime sejak halaman
-            dibuka. Keduanya tanpa API key berbayar.
+            Peta agregat Coinglass <span className="text-ink">tidak bisa disematkan via iframe</span> (header
+            <span className="text-amber"> X-Frame-Options</span> memblokir). Buka lewat tautan di samping.
           </p>
         </div>
 

@@ -162,30 +162,32 @@ export function RealtimeLiqMap({
         ))}
         <span className="ml-auto flex items-center gap-3">
           <span className="border border-up/60 px-1.5 py-px font-mono text-[8px] tracking-[0.14em] text-up">
-            CETAKAN ASLI Binance forceOrder — BUKAN ESTIMASI
+            CETAKAN ASLI WS · BUKAN ESTIMASI
           </span>
           <span
             className={cn(
               'inline-flex items-center gap-1.5 font-mono text-[9px] font-semibold tracking-[0.1em]',
-              wsLive ? 'text-up' : status === 'connecting' ? 'text-amber' : 'text-down',
+              wsLive ? 'text-up' : status === 'connecting' || status === 'idle' ? 'text-amber' : 'text-down',
             )}
           >
             <span
               className={cn(
                 'h-1.5 w-1.5',
-                wsLive ? 'bg-up dot-live' : status === 'connecting' ? 'bg-amber dot-live' : 'bg-down',
+                wsLive ? 'bg-up dot-live' : status === 'connecting' || status === 'idle' ? 'bg-amber dot-live' : 'bg-down',
               )}
             />
-            {wsLive ? 'STREAM LIVE' : status === 'connecting' ? 'MENGHUBUNGKAN' : 'STREAM PUTUS'}
+            {wsLive ? 'STREAM LIVE' : status === 'connecting' ? 'MENGHUBUNGKAN' : status === 'idle' ? 'TERHUBUNG · MENUNGGU DATA' : 'STREAM PUTUS'}
           </span>
         </span>
       </div>
 
       {!refPrice ? (
-        <p className="px-3 py-4 font-mono text-[10px] leading-relaxed tracking-[0.08em] text-ink-4">
+        <p className="px-3 py-4 font-mono text-[10px] tracking-[0.08em] text-ink-4">
           {status === 'connecting'
-            ? 'MENGHUBUNGKAN STREAM LIKUIDASI BINANCE… CETAKAN PERTAMA AKAN MEMBUAT PETA.'
-            : `BELUM ADA CETAKAN LIKUIDASI ${sym.replace('USDT', '')} SEJAK HALAMAN DIBUKA — peta terisi otomatis begitu ada likuidasi nyata di stream Binance. Tidak ada data karangan.`}
+            ? 'MENGHUBUNGKAN STREAM LIKUIDASI BINANCE…'
+            : status === 'idle'
+              ? 'STREAM TERHUBUNG — Binance belum mengirim cetakan likuidasi. Binance kadang menahan / membatasi pengiriman likuidasi; peta terisi otomatis begitu ada cetakan nyata. Tidak ada data karangan.'
+              : `BELUM ADA CETAKAN ${sym.replace('USDT', '')} SEJAK HALAMAN DIBUKA. Tidak ada data karangan.`}
         </p>
       ) : (
         <div className="grid gap-0 lg:grid-cols-[1fr_300px]">
@@ -243,8 +245,8 @@ export function RealtimeLiqMap({
             </div>
             <p className="mt-1 font-mono text-[9px] text-ink-3">
               {hover
-                ? `HOVER: ${fmtPrice(hover.price)} · LONG ${fmtUsd(hover.longUsd, 1)} · SHORT ${fmtUsd(hover.shortUsd, 1)} · TOTAL ${fmtUsd(hover.totalUsd, 1)} · ${hover.distPct >= 0 ? '+' : ''}${fmtNum(hover.distPct, 2)}% DARI HARGA`
-                : 'HOVER BARIS UNTUK DETAIL USD PER BUCKET.'}
+                ? `HOVER: ${fmtPrice(hover.price)} · LONG ${fmtUsd(hover.longUsd, 1)} · SHORT ${fmtUsd(hover.shortUsd, 1)} · TOTAL ${fmtUsd(hover.totalUsd, 1)} · ${hover.distPct >= 0 ? '+' : ''}${fmtNum(hover.distPct, 2)}%`
+                : 'HOVER BARIS = DETAIL USD PER BUCKET'}
             </p>
           </div>
 
@@ -264,10 +266,7 @@ export function RealtimeLiqMap({
               </span>
             </div>
             <p className="mt-2 font-mono text-[8px] leading-relaxed text-ink-4">
-              METODOLOGI: setiap cetakan likuidasi nyata dari stream forceOrder Binance dikelompokkan per bucket harga
-              log 0,5% dan dijumlahkan USD-nya per jendela waktu. Riwayat likuidasi tidak tersedia via REST publik →
-              akumulasi hanya SEJAK HALAMAN DIBUKA (cakupan diungkap di atas, bukan klaim 24 jam penuh). Peta agregat
-              lintas-exchange lengkap: Coinglass (tautan di atas).
+              BUCKET HARGA LOG 0,5% · JUMLAH USD PER JENDELA · RIWAYAT LIKUIDASI TIDAK ADA DI REST PUBLIK → AKUMULASI SEJAK DIBUKA (CAKUPAN DI ATAS) · PETA AGREGAT: COINGLASS
             </p>
           </div>
         </div>

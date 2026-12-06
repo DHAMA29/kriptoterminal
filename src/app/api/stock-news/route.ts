@@ -125,7 +125,7 @@ export async function GET(req: Request): Promise<NextResponse> {
       const res = await fetch(f.url, {
         signal: AbortSignal.timeout(9000),
         cache: 'no-store',
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; KriptoTerminal/1.0; +rss)' },
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SkandinaviaProject/1.0; +rss)' },
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return parseFeed(await res.text(), f.name, f.tickers);

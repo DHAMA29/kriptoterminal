@@ -204,10 +204,7 @@ export function LiqHeatmap({ t }: { t: CryptoPage }) {
               </div>
             </div>
             <p className="mt-2 font-mono text-[8px] leading-relaxed text-ink-4">
-              METODOLOGI: bobot posisi = volume kandil nyata (15m); entry ≈ typical price (H+L+C)/3; tier leverage tetap 10×→40%,
-              25×→30%, 50×→20%, 100×→10%; harga likuidasi long = entry×(1−0,995/L), short = entry×(1+0,995/L); bucket log 0,5%;
-              skala USD = OI aktif ÷ 2 per sisi. Distribusi leverage agregat riil tidak tersedia gratis — angka adalah ESTIMASI
-              konsisten &amp; bisa direplikasi, bukan data posisi aktual.
+              ESTIMASI MODEL: bobot = volume kandil 15m · leverage tier tetap 10×–100× · bucket log 0,5% · skala USD dari OI aktif. Distribusi leverage riil tidak tersedia gratis — bukan posisi aktual.
             </p>
           </div>
         </div>

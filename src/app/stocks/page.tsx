@@ -50,7 +50,7 @@ export default function StocksPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <NavBar sticky demo={demo} ws={undefined} query="" onQuery={() => {}} onSearchEnter={() => {}} />
+      <NavBar sticky demo={demo} />
       <SectionNav links={SECTIONS} />
 
       {/* header halaman */}

@@ -2,13 +2,13 @@
 
 // PANEL KIRI — Market Overview:
 // watchlist simbol besar (klik = pilih), pasar global (mcap/dominansi),
-// Fear & Greed gauge, trending movers. Semua tabel/kv padat, tanpa card.
+// Fear & Greed speedometer, trending movers. Semua tabel/kv padat, tanpa card.
 
 import { useMemo, useState } from 'react';
 import type { Fng, GlobalMcap, TickerAll } from '@/lib/binance';
 import { baseAsset, fngColor, fngZoneId, fmtNum, fmtPrice, fmtUsd, isStablePair } from '@/lib/format';
 import { PanelFrame, type Tone } from './panel-frame';
-import { FngGauge } from './spark';
+import { FngSpeedometer } from './fng-speedometer';
 
 type SortKey = 'vol' | 'chg' | 'sym';
 
@@ -18,7 +18,6 @@ export function LeftPanel({
   fng,
   symbol,
   onSelect,
-  query,
   className,
   style,
 }: {
@@ -27,24 +26,18 @@ export function LeftPanel({
   fng: Fng | null;
   symbol: string;
   onSelect: (s: string) => void;
-  query: string;
   className?: string;
   style?: React.CSSProperties;
 }) {
   const [sort, setSort] = useState<SortKey>('vol');
 
   const rows = useMemo(() => {
-    const q = query.trim();
     let list = tickers.slice().filter((t) => !isStablePair(t.symbol));
-    if (q) {
-      list = list.filter((t) => t.symbol.includes(q)).slice(0, 30);
-    } else {
-      list = list.sort((a, b) => b.quoteVolume - a.quoteVolume).slice(0, 14);
-    }
+    list = list.sort((a, b) => b.quoteVolume - a.quoteVolume).slice(0, 14);
     if (sort === 'chg') list = list.slice().sort((a, b) => b.changePct - a.changePct);
     else if (sort === 'sym') list = list.slice().sort((a, b) => a.symbol.localeCompare(b.symbol));
     return list;
-  }, [tickers, query, sort]);
+  }, [tickers, sort]);
 
   const trending = useMemo(
     () =>
@@ -165,19 +158,14 @@ export function LeftPanel({
         bodyClass="px-2 py-1"
       >
         {fng ? (
-          <div>
-            <div className="flex items-center gap-2">
-              <FngGauge value={fng.value} />
-              <div className="min-w-0">
-                <div className="tnum text-[22px] leading-none" style={{ color: fngColor(fng.value) }}>
-                  {fng.value}
-                </div>
-                <div className="mt-1 font-mono text-[9px] tracking-[0.08em] text-ink-4">0 = TAKUT EKSTREM · 100 = SERAKAH</div>
+          <div className="flex items-center gap-2">
+            <FngSpeedometer value={fng.value} size={124} />
+            <div className="min-w-0 flex-1">
+              <div className="tnum text-[10px] leading-relaxed text-ink-3">
+                <span className="text-down">&lt;25 takut</span> · <span className="text-ink-2">45–55 netral</span> · <span className="text-up">&gt;75 serakah</span>
               </div>
+              <div className="mt-1 font-mono text-[8px] tracking-[0.08em] text-ink-4">alternative.me · 600 dtk</div>
             </div>
-            <p className="mt-1 text-[10px] leading-snug text-ink-3">
-              &gt;75 pasar serakah (rawan koreksi) · &lt;25 takut ekstrem (peluang beli modal berani). Sumber: alternative.me.
-            </p>
           </div>
         ) : (
           <p className="py-2 font-mono text-[10px] text-ink-4">MEMUAT INDEKS…</p>

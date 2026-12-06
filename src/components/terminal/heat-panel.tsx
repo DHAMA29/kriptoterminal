@@ -228,7 +228,7 @@ export function HeatPanel({
 
         <h3 className="sec-head sec-head-red mb-1 mt-2">
           LIKUIDASI REALTIME {symbol.replace('USDT', '')}{' '}
-          {liq.status === 'live' ? <span className="text-up">● LIVE</span> : liq.status === 'connecting' ? <span className="text-amber">● SYNC</span> : <span className="text-down">● PUTUS</span>}
+          {liq.status === 'live' ? <span className="text-up">● LIVE</span> : liq.status === 'connecting' || liq.status === 'idle' ? <span className="text-amber">● SYNC{liq.status === 'idle' ? ' · NODATA' : ''}</span> : <span className="text-down">● PUTUS</span>}
         </h3>
         <div className="kv"><span className="k">Sejak halaman dibuka</span><span className="tnum text-[11px] text-down">L {fmtUsd(symLong, 1)}</span></div>
         <div className="kv"><span className="k">{symFeed.length} event forceOrder</span><span className="tnum text-[11px] text-up">S {fmtUsd(symShort, 1)}</span></div>

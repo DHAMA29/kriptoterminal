@@ -88,7 +88,7 @@ export default async function ModulPage({ params }: { params: Promise<{ slug: st
       </main>
 
       <footer className="border-t border-edge px-3 py-1.5 font-mono text-[9px] tracking-[0.06em] text-ink-4">
-        KRIPTOTERMINAL · MODUL ROADMAP · {new Date().getFullYear()}
+        SKANDINAVIA PROJECT · MODUL ROADMAP · {new Date().getFullYear()}
       </footer>
     </div>
   );
