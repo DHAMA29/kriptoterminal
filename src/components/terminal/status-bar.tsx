@@ -14,7 +14,7 @@ export function StatusBar({
   fetchedAt,
 }: {
   demo: boolean;
-  ws: WsStatus;
+  ws?: WsStatus; // tidak ada WS di halaman → segmen WS disembunyikan
   sourceOk: number;
   sourceTotal: number;
   fetchedAt: number;
@@ -30,11 +30,13 @@ export function StatusBar({
   return (
     <footer className="flex h-6 shrink-0 items-center justify-between gap-3 border-t border-edge bg-panel-2 px-3 font-mono text-[9px] tracking-[0.06em] text-ink-4">
       <div className="flex min-w-0 items-center gap-3">
-        <span className={demo ? 'text-amber' : ws === 'live' ? 'text-up' : 'text-down'}>
-          WS {demo ? 'SIMULASI' : ws.toUpperCase()}
-        </span>
+        {ws && (
+          <span className={demo ? 'text-amber' : ws === 'live' ? 'text-up' : 'text-down'}>
+            WS {demo ? 'SIMULASI' : ws.toUpperCase()}
+          </span>
+        )}
         <span>
-          SUMBER <span className={sourceOk >= 7 ? 'text-up' : 'text-amber'}>{sourceOk}/{sourceTotal}</span>
+          SUMBER <span className={sourceOk >= sourceTotal ? 'text-up' : 'text-amber'}>{sourceOk}/{sourceTotal}</span>
         </span>
         <span className="hidden sm:inline">
           DATA <span className="tnum text-ink-3">{age === null ? '—' : age < 90 ? `${age} DTK LALU` : `${Math.floor(age / 60)} MNT LALU`}</span>

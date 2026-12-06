@@ -7,6 +7,7 @@
 import { useMemo, useState } from 'react';
 import type {
   Candle,
+  ChartTf,
   DepthFull,
   Fng,
   FundingPoint,
@@ -26,14 +27,16 @@ import {
 } from '@/lib/indicators';
 import { fmtClockWib, fmtNum, fmtPct, fmtPrice, fmtQty, fmtRelTime, fmtUsd } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { HeatPanel } from '@/components/terminal/heat-panel';
 
-type Tab = 'book' | 'trades' | 'deriv' | 'liq' | 'stats' | 'news';
+type Tab = 'book' | 'trades' | 'deriv' | 'liq' | 'heat' | 'stats' | 'news';
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'book', label: 'ORDER BOOK' },
   { key: 'trades', label: 'TRADES' },
   { key: 'deriv', label: 'DERIVATIF' },
   { key: 'liq', label: 'LIKUIDASI' },
+  { key: 'heat', label: 'HEATMAP LIQ' },
   { key: 'stats', label: 'STATISTIK' },
   { key: 'news', label: 'BERITA' },
 ];
@@ -87,6 +90,7 @@ function SparkBig({ values, color }: { values: number[]; color: string }) {
 
 export function BottomPanel({
   symbol,
+  tf,
   depth,
   trades,
   premium,
@@ -104,6 +108,7 @@ export function BottomPanel({
   style,
 }: {
   symbol: string;
+  tf: ChartTf;
   depth: DepthFull | null;
   trades: Trade[];
   premium: PremiumIndex | null;
@@ -382,6 +387,19 @@ export function BottomPanel({
               )}
             </div>
           </div>
+        )}
+
+        {/* ---------------- HEATMAP LIKUIDASI ---------------- */}
+        {tab === 'heat' && (
+          <HeatPanel
+            symbol={symbol}
+            tf={tf}
+            candles={candles}
+            ticker={ticker}
+            premium={premium}
+            oiHist={oiHist}
+            liq={liq}
+          />
         )}
 
         {/* ---------------- STATISTIK ---------------- */}

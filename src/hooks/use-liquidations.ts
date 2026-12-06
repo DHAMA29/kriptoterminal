@@ -189,5 +189,6 @@ export function useLiquidations(symbol: string, demo: boolean) {
 
   const feed = useMemo(() => events.slice(-80).reverse(), [events]);
 
-  return { windows, feed, status, openedAt: openedAtRef.current ?? now };
+  // events lengkap (sampai MAX_EVENTS) — dipakai peta cetakan realtime
+  return { windows, feed, status, openedAt: openedAtRef.current ?? now, events };
 }

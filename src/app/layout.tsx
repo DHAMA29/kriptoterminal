@@ -16,9 +16,9 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "KriptoTerminal — Terminal Riset Kripto Institusional",
+  title: "KriptoTerminal — Terminal Riset Kripto & Saham Institusional",
   description:
-    "Terminal trading kripto bergaya Bloomberg: multi-panel data-dense dengan candlestick multi-timeframe, indikator teknikal (EMA, RSI, MACD, Bollinger), skor komposit derivatif anti-bias, order book & trades real-time, funding, open interest, likuidasi live, dan berita makro-geopolitik yang menggerakkan harga.",
+    "Terminal trading bergaya Bloomberg: halaman kripto (multi-panel data-dense, candlestick multi-timeframe, indikator teknikal, skor komposit derivatif anti-bias, order book, peta likuidasi estimasi, whale on-chain) dan halaman saham (indeks global & IHSG, instrumen US/IDX, analisis teknikal, berita). Semua angka dari data nyata — tanpa data palsu.",
   keywords: [
     "bitcoin",
     "crypto terminal",
@@ -26,9 +26,14 @@ export const metadata: Metadata = {
     "analisa teknikal",
     "fear and greed",
     "likuidasi",
+    "liquidation heatmap",
+    "whale tracking",
     "funding rate",
     "open interest",
     "order book",
+    "saham",
+    "ihsg",
+    "s&p 500",
     "scanner crypto",
   ],
 };

@@ -38,7 +38,8 @@ import {
   srLevels,
   techSummary,
 } from '@/lib/indicators';
-import { fmtNum, fmtPrice, fmtUsd } from '@/lib/format';
+import { fmtClockWib, fmtNum, fmtPrice, fmtQty, fmtUsd } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 const C = {
   bg: '#0b0b0c',
@@ -62,7 +63,7 @@ const CHART_BASE = {
   },
   grid: { vertLines: { color: C.grid }, horzLines: { color: C.grid } },
   crosshair: { mode: CrosshairMode.Normal },
-  rightPriceScale: { borderColor: C.border, scaleMargins: { top: 0.08, bottom: 0.26 } },
+  rightPriceScale: { borderColor: C.border, scaleMargins: { top: 0.08, bottom: 0.28 } },
   timeScale: { borderColor: C.border, timeVisible: true, secondsVisible: false },
   autoSize: true,
 };
@@ -82,11 +83,21 @@ interface Series {
   vol: ISeriesApi<'Histogram'>;
   ema20: ISeriesApi<'Line'>;
   ema50: ISeriesApi<'Line'>;
+  ema200: ISeriesApi<'Line'>;
   bbUp: ISeriesApi<'Line'>;
   bbMid: ISeriesApi<'Line'>;
   bbLow: ISeriesApi<'Line'>;
   markers: ISeriesMarkersPluginApi<Time>;
   srLines: IPriceLine[];
+}
+
+interface HoverCandle {
+  time: number;
+  o: number;
+  h: number;
+  l: number;
+  c: number;
+  v: number;
 }
 
 export function ChartPanel({
@@ -112,6 +123,8 @@ export function ChartPanel({
   const [showBb, setShowBb] = useState(false);
   const [showSr, setShowSr] = useState(true);
   const [showSig, setShowSig] = useState(true);
+  const [showVol, setShowVol] = useState(true);
+  const [hoverC, setHoverC] = useState<HoverCandle | null>(null);
 
   const mainDiv = useRef<HTMLDivElement | null>(null);
   const rsiDiv = useRef<HTMLDivElement | null>(null);
@@ -134,12 +147,26 @@ export function ChartPanel({
   const sigs = useMemo(() => detectSignals(candles), [candles]);
   const e20 = useMemo(() => emaValues(closes, 20), [closes]);
   const e50 = useMemo(() => emaValues(closes, 50), [closes]);
+  const e200 = useMemo(() => emaValues(closes, 200), [closes]);
   const bb = useMemo(() => bollingerValues(closes), [closes]);
   const rsiS = useMemo(() => rsiValues(closes), [closes]);
   const macdS = useMemo(() => macdValues(closes), [closes]);
 
   const last = candles[candles.length - 1];
   const up = (ticker?.changePct ?? 0) >= 0;
+
+  // kandil legend: yang di-hover crosshair, atau kandil terakhir
+  const L: HoverCandle | null =
+    hoverC ??
+    (last
+      ? { time: last.time, o: last.open, h: last.high, l: last.low, c: last.close, v: last.volume }
+      : null);
+  const Lidx = L ? candles.findIndex((c) => c.time === L.time) : -1;
+  const prevC = Lidx > 0 ? candles[Lidx - 1] : null;
+  const chg = L && prevC ? ((L.c - prevC.close) / prevC.close) * 100 : null;
+  const e20v = Lidx >= 0 ? e20[Lidx] : null;
+  const e50v = Lidx >= 0 ? e50[Lidx] : null;
+  const e200v = Lidx >= 0 ? e200[Lidx] : null;
 
   const toLine = (vals: (number | null)[]) => {
     const out: { time: UTCTimestamp; value: number }[] = [];
@@ -183,7 +210,7 @@ export function ChartPanel({
       priceLineVisible: false,
       lastValueVisible: false,
     });
-    vol.priceScale().applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+    vol.priceScale().applyOptions({ scaleMargins: { top: 0.78, bottom: 0 } });
 
     const line = (color: string, width: 1 | 2 = 1, style?: LineStyle) =>
       mc.addSeries(LineSeries, {
@@ -197,6 +224,7 @@ export function ChartPanel({
 
     const ema20 = line(C.amber);
     const ema50 = line(C.cyan);
+    const ema200 = line(C.purple, 1, LineStyle.Solid);
     const bbUp = line(C.purple, 1, LineStyle.Dashed);
     const bbMid = line('#6f5bb0', 1, LineStyle.Dotted);
     const bbLow = line(C.purple, 1, LineStyle.Dashed);
@@ -218,11 +246,35 @@ export function ChartPanel({
     mainChart.current = mc;
     rsiChart.current = rc;
     macdChart.current = dcc;
-    s.current = { candle, vol, ema20, ema50, bbUp, bbMid, bbLow, markers, srLines: [] };
+    s.current = { candle, vol, ema20, ema50, ema200, bbUp, bbMid, bbLow, markers, srLines: [] };
     rsiLine.current = rl;
     macdHist.current = mh;
     macdLine.current = ml;
     macdSig.current = ms;
+
+    // legend mengikuti crosshair: tampilkan nilai kandil yang di-hover
+    mc.subscribeCrosshairMove((param) => {
+      if (!param.time) {
+        setHoverC(null);
+        return;
+      }
+      const cd = param.seriesData.get(candle) as
+        | { open?: number; high?: number; low?: number; close?: number }
+        | undefined;
+      const vd = param.seriesData.get(vol) as { value?: number } | undefined;
+      if (!cd || cd.open === undefined || cd.close === undefined) {
+        setHoverC(null);
+        return;
+      }
+      setHoverC({
+        time: param.time as unknown as number,
+        o: cd.open,
+        h: cd.high ?? cd.open,
+        l: cd.low ?? cd.open,
+        c: cd.close,
+        v: vd?.value ?? 0,
+      });
+    });
 
     // sinkron rentang: chart utama → sub chart
     mc.timeScale().subscribeVisibleLogicalRangeChange((r) => {
@@ -270,6 +322,7 @@ export function ChartPanel({
     );
     st.ema20?.setData(toLine(e20));
     st.ema50?.setData(toLine(e50));
+    st.ema200?.setData(toLine(e200));
     st.bbUp?.setData(toLine(bb.upper));
     st.bbMid?.setData(toLine(bb.mid));
     st.bbLow?.setData(toLine(bb.lower));
@@ -292,7 +345,7 @@ export function ChartPanel({
       mainChart.current?.timeScale().setVisibleLogicalRange({ from, to: candles.length + 4 });
     }
 
-  }, [candles, e20, e50, bb, rsiS, macdS, symbol, tf]);
+  }, [candles, e20, e50, e200, bb, rsiS, macdS, symbol, tf]);
 
   // ---------- marker sinyal ----------
   useEffect(() => {
@@ -344,7 +397,11 @@ export function ChartPanel({
   useEffect(() => {
     s.current.ema20?.applyOptions({ visible: showEma });
     s.current.ema50?.applyOptions({ visible: showEma });
+    s.current.ema200?.applyOptions({ visible: showEma });
   }, [showEma]);
+  useEffect(() => {
+    s.current.vol?.applyOptions({ visible: showVol });
+  }, [showVol]);
   useEffect(() => {
     s.current.bbUp?.applyOptions({ visible: showBb });
     s.current.bbMid?.applyOptions({ visible: showBb });
@@ -425,6 +482,7 @@ export function ChartPanel({
         ))}
         <span className="mx-1 h-4 w-px shrink-0 bg-edge" />
         {toggle(showEma, setShowEma, 'EMA')}
+        {toggle(showVol, setShowVol, 'VOL')}
         {toggle(showBb, setShowBb, 'BB')}
         {toggle(showSr, setShowSr, 'S/R')}
         {toggle(showSig, setShowSig, 'SINYAL')}
@@ -448,18 +506,36 @@ export function ChartPanel({
           </div>
         )}
         <div className="pointer-events-none absolute left-2 top-1 z-10 font-mono text-[9px] leading-4 text-ink-3">
-          {last && (
-            <span>
-              O <span className="tnum text-ink-2">{fmtPrice(last.open)}</span> H{' '}
-              <span className="tnum text-ink-2">{fmtPrice(last.high)}</span> L{' '}
-              <span className="tnum text-ink-2">{fmtPrice(last.low)}</span> C{' '}
-              <span className={`tnum ${last.close >= last.open ? 'text-up' : 'text-down'}`}>{fmtPrice(last.close)}</span>
-            </span>
+          {L && (
+            <>
+              <span>
+                {hoverC ? fmtClockWib(L.time * 1000) + ' · ' : ''}
+                O <span className="tnum text-ink-2">{fmtPrice(L.o)}</span> H{' '}
+                <span className="tnum text-ink-2">{fmtPrice(L.h)}</span> L{' '}
+                <span className="tnum text-ink-2">{fmtPrice(L.l)}</span> C{' '}
+                <span className={`tnum ${L.c >= L.o ? 'text-up' : 'text-down'}`}>{fmtPrice(L.c)}</span>
+                {chg !== null && (
+                  <span className={`tnum ${chg >= 0 ? 'text-up' : 'text-down'}`}>
+                    {' '}({chg >= 0 ? '+' : ''}{fmtNum(chg, 2)}%)
+                  </span>
+                )}
+              </span>
+              {showVol && (
+                <div>
+                  VOL{' '}
+                  <span className={cn('tnum', L.c >= L.o ? 'text-up/90' : 'text-down/90')}>
+                    {fmtQty(L.v)}
+                  </span>
+                  <span className="tnum text-ink-4"> ≈ {fmtUsd(L.v * L.c, 1)}</span>
+                </div>
+              )}
+            </>
           )}
           {showEma && (
             <div>
-              EMA20 <span className="tnum" style={{ color: C.amber }}>{last && e20[e20.length - 1] ? fmtPrice(e20[e20.length - 1] as number) : '—'}</span>
-              {' · '}EMA50 <span className="tnum" style={{ color: C.cyan }}>{last && e50[e50.length - 1] ? fmtPrice(e50[e50.length - 1] as number) : '—'}</span>
+              EMA20 <span className="tnum" style={{ color: C.amber }}>{e20v ? fmtPrice(e20v) : '—'}</span>
+              {' · '}EMA50 <span className="tnum" style={{ color: C.cyan }}>{e50v ? fmtPrice(e50v) : '—'}</span>
+              {' · '}EMA200 <span className="tnum" style={{ color: C.purple }}>{e200v ? fmtPrice(e200v) : '—'}</span>
             </div>
           )}
         </div>

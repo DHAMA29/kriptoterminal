@@ -296,3 +296,370 @@ export function demoNewsItems(): {
     excerpt,
   }));
 }
+
+// ---------- Data demo halaman SAHAM (indeks, instrumen, berita, kandil) ----------
+
+export function demoIndices() {
+  const rows: [string, string, number, number][] = [
+    ['spx', 'S&P 500', 6032.45, 0.34],
+    ['ndq', 'NASDAQ', 19654.2, 0.62],
+    ['dji', 'DOW JONES', 44820.1, -0.18],
+    ['ftse', 'FTSE 100', 8262.3, 0.12],
+    ['nkx', 'NIKKEI 225', 39120.8, -0.55],
+    ['jkse', 'IHSG', 7241.65, 0.88],
+  ];
+  return {
+    indices: rows.map(([key, name, last, changePct]) => ({
+      key,
+      name,
+      last,
+      changePct,
+      prevClose: last / (1 + changePct / 100),
+      time: Date.now() - 90_000,
+      source: 'YAHOO' as const,
+    })),
+    updatedAt: Date.now(),
+    errors: [],
+    stale: false,
+  };
+}
+
+export function demoStocks() {
+  const rnd = mulberry32(59);
+  const rows: [string, string, 'US' | 'IDX', number][] = [
+    ['AAPL', 'Apple', 'US', 236.85],
+    ['MSFT', 'Microsoft', 'US', 428.15],
+    ['NVDA', 'NVIDIA', 'US', 138.62],
+    ['GOOGL', 'Alphabet', 'US', 178.35],
+    ['AMZN', 'Amazon', 'US', 208.44],
+    ['META', 'Meta Platforms', 'US', 585.25],
+    ['TSLA', 'Tesla', 'US', 352.56],
+    ['BRK-B', 'Berkshire Hathaway B', 'US', 462.9],
+    ['JPM', 'JPMorgan Chase', 'US', 243.7],
+    ['V', 'Visa', 'US', 312.4],
+    ['XOM', 'Exxon Mobil', 'US', 118.2],
+    ['JNJ', 'Johnson & Johnson', 'US', 152.6],
+    ['BBCA.JK', 'Bank Central Asia', 'IDX', 8750],
+    ['BBRI.JK', 'Bank Rakyat Indonesia', 'IDX', 4210],
+    ['BMRI.JK', 'Bank Mandiri', 'IDX', 4680],
+    ['BBNI.JK', 'Bank Negara Indonesia', 'IDX', 4375],
+    ['TLKM.JK', 'Telkom Indonesia', 'IDX', 2950],
+    ['ASII.JK', 'Astra International', 'IDX', 5325],
+    ['AMRT.JK', 'Sumber Alfaria Trijaya', 'IDX', 2345],
+    ['ADRO.JK', 'Adaro Andalan Indonesia', 'IDX', 1955],
+    ['UNVR.JK', 'Unilever Indonesia', 'IDX', 1620],
+    ['GOTO.JK', 'GoTo Gojek Tokopedia', 'IDX', 66],
+  ];
+  return {
+    rows: rows.map(([symbol, name, exchange, last]) => {
+      const chg = (rnd() - 0.45) * 4;
+      return {
+        symbol,
+        name,
+        exchange,
+        currency: exchange === 'US' ? 'USD' : 'IDR',
+        last,
+        changePct: chg,
+        prevClose: last / (1 + chg / 100),
+        volume: (rnd() * 20 + 2) * 1e6 * (exchange === 'US' ? 1 : 8),
+        dayHigh: last * (1 + rnd() * 0.012),
+        dayLow: last * (1 - rnd() * 0.012),
+        time: Date.now() - 120_000,
+        source: 'YAHOO' as const,
+      };
+    }),
+    updatedAt: Date.now(),
+    errors: [],
+    stale: false,
+  };
+}
+
+export function demoStockCandles(symbol: string) {
+  const rnd = mulberry32(symbol.length * 13 + 5);
+  const step = 86400;
+  const now = Math.floor(Date.now() / step) * step;
+  let price = 100 + rnd() * 300;
+  const out: Candle[] = [];
+  for (let i = 200; i >= 0; i--) {
+    const drift = Math.sin(i / 30) * 0.006 + (rnd() - 0.48) * 0.018;
+    const open = price;
+    const close = open * (1 + drift);
+    const high = Math.max(open, close) * (1 + rnd() * 0.008);
+    const low = Math.min(open, close) * (1 - rnd() * 0.008);
+    out.push({ time: now - i * step, open, high, low, close, volume: (2e6 + rnd() * 8e6) * 100 });
+    price = close;
+  }
+  const hi = Math.max(...out.map((c) => c.high));
+  const lo = Math.min(...out.map((c) => c.low));
+  return {
+    symbol,
+    name: null,
+    currency: 'USD',
+    candles: out,
+    fiftyTwoHigh: hi,
+    fiftyTwoLow: lo,
+    source: 'YAHOO' as const,
+    updatedAt: Date.now(),
+    stale: false,
+  };
+}
+
+export function demoStockNews() {
+  const now = Date.now();
+  const raw: [string, string, 'EARNINGS' | 'REGULASI' | 'INSIDER' | 'M&A' | 'KORPORAT', string, string[]][] = [
+    ['NVIDIA Laporkan Pendapatan Kuartal Naik 94% YoY, Melampaui Konsensus', 'NVIDIA quarterly revenue up 94% y/y, beats consensus', 'EARNINGS', 'Yahoo NVDA', ['NVDA']],
+    ['Apple Pertimbangkan Akuisisi Startup AI Senilai $4 Miliar', 'Apple weighs $4 billion acquisition of AI startup', 'M&A', 'MarketWatch', ['AAPL']],
+    ['Hedge Fund Menambah Kepemilikan Saham Microsoft Menurut Filing 13F', 'Hedge fund increases Microsoft stake per 13F filing', 'INSIDER', 'MarketWatch', ['MSFT']],
+    ['Regulator Antitrust AS Perdalam Investigasi Praktik Iklan Alphabet', 'US antitrust regulator deepens probe into Alphabet ads', 'REGULASI', 'CNBC Bisnis', ['GOOGL']],
+    ['Tesla Umumkan Buyback Saham $10 Miliar Setelah Earnings Melebihi Ekspektasi', 'Tesla announces $10B buyback after earnings beat', 'EARNINGS', 'Yahoo TSLA', ['TSLA']],
+    ['Insider Amazon Menjual Saham Senilai $28 Juta Menurut Filing SEC', 'Amazon insider sells $28 million in shares per SEC filing', 'INSIDER', 'MarketWatch', ['AMZN']],
+    ['Dividen Interim BBCA Naik 12%, Laba Bersih Q3 Tumbuh Dua Digit', 'BBCA interim dividend up 12%, Q3 net profit grows double digit', 'EARNINGS', 'Yahoo BBCA', ['BBCA.JK']],
+    ['Asosiasi Bank Menanggapi Aturan Kredit Baru BI untuk Bank BUMN', 'Bank association responds to BI new credit rules for state banks', 'REGULASI', 'Yahoo BBRI', ['BBRI.JK']],
+  ];
+  return {
+    items: raw.map(([title, en, category, source, tickers], i) => ({
+      id: `demo-snews-${i}`,
+      title: en,
+      url: '#',
+      source,
+      category,
+      publishedAt: now - (i + 1) * 27 * 60_000,
+      tickers,
+      excerpt: 'Data demo — pratinjau UI tanpa jaringan.',
+    })),
+    sources: FEEDS_DEMO.map((n) => ({ name: n, ok: true, count: 0 })),
+    updatedAt: Date.now(),
+    stale: false,
+  };
+}
+
+const FEEDS_DEMO = ['Yahoo AAPL', 'Yahoo MSFT', 'Yahoo NVDA', 'Yahoo TSLA', 'Yahoo GOOGL', 'Yahoo AMZN', 'Yahoo META', 'Yahoo BRK-B', 'Yahoo BBCA', 'Yahoo BBRI', 'MarketWatch', 'CNBC Bisnis'];
+
+// ---------- Whale demo (pola deterministik, bentuk identik buildWhaleFeed) ----------
+
+export function demoWhaleFeed() {
+  const rnd = mulberry32(67);
+  const now = Date.now();
+  const txs: {
+    id: string;
+    chain: 'BTC' | 'ETH';
+    usd: number;
+    ts: number;
+    from: string | null;
+    to: string | null;
+    fromExchange: string | null;
+    toExchange: string | null;
+    score: number;
+    flags: string[];
+    kind: 'TRANSFER' | 'LARGE_TRANSFER' | 'SELL_RISK' | 'BUY_RISK' | 'SUSPICIOUS';
+    z: number | null;
+  }[] = [];
+  for (let i = 0; i < 18; i++) {
+    const chain = rnd() < 0.55 ? 'BTC' : 'ETH';
+    const big = rnd() < 0.3;
+    const usd = big ? 5e6 + rnd() * 40e6 : 1e6 + rnd() * 3e6;
+    const isExchangeTo = chain === 'ETH' && rnd() < 0.35;
+    const isExchangeFrom = chain === 'ETH' && !isExchangeTo && rnd() < 0.3;
+    const suspicious = big && rnd() < 0.35;
+    const z = (usd / 1e6 - 8) / 6;
+    txs.push({
+      id: `demo${i}${chain}`,
+      chain,
+      usd,
+      ts: now - rnd() * 60 * 60_000,
+      from: chain === 'ETH' ? `0x${rnd().toString(16).slice(2, 10).padEnd(8, '0')}a1` : null,
+      to: chain === 'ETH' ? `0x${rnd().toString(16).slice(2, 10).padEnd(8, '0')}b2` : null,
+      fromExchange: isExchangeFrom ? 'Binance 14' : null,
+      toExchange: isExchangeTo ? 'Binance Hot Wallet' : null,
+      score: suspicious ? 62 + Math.round(rnd() * 30) : Math.min(99, Math.round(Math.abs(z) * 18)),
+      flags: [
+        ...(z > 1.5 ? ['ANOMALI'] : []),
+        ...(big && rnd() < 0.5 ? ['BURST'] : []),
+        ...(big && rnd() < 0.4 ? ['KONSENTRASI'] : []),
+        ...(isExchangeTo ? ['INFLOW-EXCHANGE'] : []),
+        ...(isExchangeFrom ? ['OUTFLOW-EXCHANGE'] : []),
+      ],
+      kind: suspicious
+        ? 'SUSPICIOUS'
+        : isExchangeTo
+          ? 'SELL_RISK'
+          : isExchangeFrom
+            ? 'BUY_RISK'
+            : usd >= 5e6
+              ? 'LARGE_TRANSFER'
+              : 'TRANSFER',
+      z,
+    });
+  }
+  return {
+    txs: txs.sort((a, b) => b.ts - a.ts),
+    stats: {
+      btcCount: txs.filter((t) => t.chain === 'BTC').length,
+      ethCount: txs.filter((t) => t.chain === 'ETH').length,
+      btcUsd: txs.filter((t) => t.chain === 'BTC').reduce((a, t) => a + t.usd, 0),
+      ethUsd: txs.filter((t) => t.chain === 'ETH').reduce((a, t) => a + t.usd, 0),
+      burst: true,
+      hhi: 0.31,
+    },
+    windowMin: 60,
+    btcOk: true,
+    ethOk: true,
+  };
+}
+
+// ============================================================
+// DEMO — FOREX / MAKRO / KALENDER / BERITA FOREX
+// Data simulasi deterministik untuk mode ?demo=1 (selalu diberi label
+// DEMO oleh UI). Bentuk identik dengan payload produksi.
+// ============================================================
+
+export function demoMacro() {
+  const rows: [string, string, number, number, 'price' | 'yield', string][] = [
+    ['dxy', 'DXY — INDEKS DOLAR AS', 105.42, -0.18, 'price', 'Dolar kuat (DXY naik) biasanya menekan BTC & emas; DXY turun = likuiditas longgar, cenderung bullish crypto.'],
+    ['gold', 'EMAS — XAU/USD (COMEX GC=F)', 2654.3, 0.62, 'price', 'Safe haven utama. Emas & BTC sering bergerak searah saat ketidakpastian/inflasi tinggi.'],
+    ['spx', 'S&P 500', 6032.45, 0.34, 'price', 'Saham AS. Korelasi BTC–S&P 500 cukup kuat; saham jatuh → crypto sering ikut tertekan.'],
+    ['ndq', 'NASDAQ', 19654.2, 0.62, 'price', 'Indeks teknologi & aset risiko. NASDAQ naik = risk-on → biasanya mendukung BTC/altcoin.'],
+    ['us10y', 'YIELD OBLIGASI AS 10 TAHUN', 4.62, -0.45, 'yield', 'Yield naik = uang berpindah ke obligasi tanpa risiko → menekan aset risiko termasuk crypto.'],
+  ];
+  return {
+    rows: rows.map(([key, name, last, changePct, unit, why]) => ({
+      key,
+      name,
+      last,
+      changePct,
+      unit,
+      why,
+      source: 'YAHOO' as const,
+      time: Date.now() - 90_000,
+    })),
+    btcDominance: 51.8,
+    totalMcapUsd: 1_743_675_399_530,
+    mcapChangePct: 1.85,
+    domSource: 'COINPAPRIKA' as const,
+    updatedAt: Date.now(),
+    errors: [],
+    stale: false,
+  };
+}
+
+/** Sparkline deterministik (gelombang + tren) — tidak pakai Math.random. */
+function demoSpark(base: number, driftPct: number, n = 48): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const wave = Math.sin(i / 4.2) * base * 0.0016 + Math.sin(i / 11) * base * 0.0009;
+    out.push(base * (1 + (driftPct / 100) * (i / n)) + wave);
+  }
+  return out;
+}
+
+export function demoForex() {
+  const rows: [string, string, number, number][] = [
+    ['xauusd', 'EMAS — XAU/USD (COMEX GC=F)', 2654.3, 0.62],
+    ['dxy', 'DXY — INDEKS DOLAR AS', 105.42, -0.18],
+    ['eurusd', 'EUR/USD', 1.0542, 0.12],
+    ['gbpusd', 'GBP/USD', 1.2698, -0.05],
+    ['usdjpy', 'USD/JPY', 150.24, 0.31],
+    ['audusd', 'AUD/USD', 0.6412, 0.08],
+    ['usdcad', 'USD/CAD', 1.4052, -0.11],
+    ['usdchf', 'USD/CHF', 0.8866, -0.02],
+    ['nzdusd', 'NZD/USD', 0.5901, 0.05],
+  ];
+  return {
+    rows: rows.map(([key, name, last, changePct]) => ({
+      key,
+      name,
+      last,
+      changePct,
+      prevClose: last / (1 + changePct / 100),
+      spark: demoSpark(last, changePct),
+      time: Date.now() - 120_000,
+      source: 'YAHOO' as const,
+    })),
+    updatedAt: Date.now(),
+    errors: [],
+    stale: false,
+  };
+}
+
+export function demoForexNews() {
+  const base = Date.now();
+  const mk = (
+    min: number,
+    tag: 'GOLD' | 'CRYPTO' | 'USD' | 'MACRO' | 'UMUM',
+    source: string,
+    title: string,
+    excerpt: string,
+  ) => ({
+    id: `demo-fxnews-${min}-${title.slice(0, 20)}`,
+    title,
+    url: 'https://www.forexfactory.com/calendar',
+    source,
+    publishedAt: base - min * 60_000,
+    tag,
+    excerpt,
+  });
+  return {
+    items: [
+      mk(12, 'USD', 'Investing Forex', 'Dollar edges lower ahead of FOMC decision week', 'The dollar index slipped as traders trimmed bets ahead of the upcoming Fed meeting; focus shifts to guidance on the rate path.'),
+      mk(38, 'GOLD', 'Yahoo Emas (GC=F)', 'Gold holds near two-week high as yields retreat', 'Bullion steadied above $2,650 with 10-year Treasury yields easing; traders await CPI data for direction.'),
+      mk(64, 'MACRO', 'Investing Economic Indicators', 'Euro area PMIs beat expectations, euro steady vs dollar', 'Flash PMIs surprised to the upside; EUR/USD held near 1.0540 as markets reassess ECB rate-cut timing.'),
+      mk(97, 'CRYPTO', 'MarketWatch', 'Bitcoin trades sideways as macro liquidity dominates flows', 'BTC stayed rangebound with realized volatility near lows; analysts point to dollar strength as the key constraint.'),
+      mk(140, 'USD', 'Investing Forex', 'Fed officials signal patience on rate cuts before year-end', 'Several FOMC speakers pushed back on early easing; swap markets pared cut expectations for the next meeting.'),
+      mk(188, 'GOLD', 'MarketWatch', 'Central-bank gold buying remains strong in latest survey', 'Official-sector demand continues to underpin bullion prices despite elevated yields.'),
+    ],
+    sources: [
+      { name: 'Investing Forex', ok: true, count: 2 },
+      { name: 'Investing Economic Indicators', ok: true, count: 1 },
+      { name: 'Yahoo Emas (GC=F)', ok: true, count: 1 },
+      { name: 'MarketWatch', ok: true, count: 2 },
+    ],
+    updatedAt: Date.now(),
+    stale: false,
+  };
+}
+
+export function demoCalendar() {
+  const now = Date.now();
+  const mk = (
+    minFromNow: number,
+    title: string,
+    country: string,
+    impact: 'High' | 'Medium' | 'Low' | 'Holiday',
+    forecast: string,
+    previous: string,
+  ) => ({
+    id: `demo-cal-${minFromNow}-${title.slice(0, 16).replace(/\W/g, '_')}`,
+    title,
+    country,
+    date: now + minFromNow * 60_000,
+    impact,
+    forecast,
+    previous,
+    actual: '',
+  });
+  const events = [
+    mk(45, 'Trade Balance', 'JPY', 'Medium', '', '-0.46T'),
+    mk(120, 'FOMC Member Waller Speaks', 'USD', 'Medium', '', ''),
+    mk(300, 'Core CPI m/m', 'USD', 'High', '0.3%', '0.3%'),
+    mk(300, 'CPI y/y', 'USD', 'High', '2.6%', '2.7%'),
+    mk(330, 'Crude Oil Inventories', 'USD', 'Medium', '', ''),
+    mk(1120, 'Retail Sales m/m', 'GBP', 'Medium', '0.3%', '0.1%'),
+    mk(1460, 'ECB President Lagarde Speaks', 'EUR', 'High', '', ''),
+    mk(1700, 'Building Approvals m/m', 'AUD', 'Low', '', ''),
+    mk(2200, 'GDP q/q (Prelim)', 'USD', 'High', '2.8%', '3.0%'),
+    mk(2900, 'MPC Member Mann Speaks', 'GBP', 'Low', '', ''),
+    mk(3400, 'Unemployment Rate', 'AUD', 'Medium', '4.2%', '4.1%'),
+    mk(4300, 'Core PCE Price Index m/m', 'USD', 'High', '0.3%', '0.3%'),
+  ];
+  return {
+    events,
+    nextHigh: events.find((e) => e.impact === 'High') ?? null,
+    updatedAt: Date.now(),
+    stale: false,
+    errors: [],
+    sources: [
+      { name: 'ForexFactory minggu ini', ok: true, count: events.length },
+      { name: 'ForexFactory minggu depan', ok: true, count: 0 },
+    ],
+  };
+}

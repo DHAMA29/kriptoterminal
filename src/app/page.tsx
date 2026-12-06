@@ -174,6 +174,7 @@ export default function TerminalPage() {
         <BottomPanel
           className="h-full w-full"
           symbol={t.symbol}
+          tf={t.tf}
           depth={t.depth}
           trades={t.trades}
           premium={t.premium}
@@ -193,6 +194,7 @@ export default function TerminalPage() {
         <BottomPanel
           className="h-full w-full"
           symbol={t.symbol}
+          tf={t.tf}
           depth={t.depth}
           trades={t.trades}
           premium={t.premium}

@@ -2,6 +2,7 @@
 
 // Bar navigasi atas gaya terminal: brand, modul, pencarian simbol,
 // status koneksi, jam WIB, badge demo. Tipis & padat (h-9).
+// sticky=true → tetap di atas saat halaman scroll (crypto/stocks).
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -12,11 +13,13 @@ import type { WsStatus } from '@/hooks/use-liquidations';
 
 const MODULES: { href: string; label: string; live?: boolean }[] = [
   { href: '/', label: 'DASH', live: true },
-  { href: '/modul/markets', label: 'MARKETS' },
-  { href: '/modul/crypto', label: 'CRYPTO' },
+  { href: '/crypto', label: 'CRYPTO', live: true },
+  { href: '/forex', label: 'FOREX', live: true },
+  { href: '/stocks', label: 'STOCKS', live: true },
   { href: '/scanner', label: 'SCANNER', live: true },
-  { href: '/modul/portfolio', label: 'PORTFOLIO' },
   { href: '/news', label: 'NEWS', live: true },
+  { href: '/modul/markets', label: 'MARKETS' },
+  { href: '/modul/portfolio', label: 'PORTFOLIO' },
   { href: '/modul/research', label: 'RESEARCH' },
   { href: '/modul/backtest', label: 'BACKTEST' },
   { href: '/modul/analytics', label: 'ANALYTICS' },
@@ -24,17 +27,19 @@ const MODULES: { href: string; label: string; live?: boolean }[] = [
 ];
 
 export function NavBar({
+  sticky,
   demo,
   ws,
   query,
   onQuery,
   onSearchEnter,
 }: {
+  sticky?: boolean;
   demo: boolean;
-  ws: WsStatus;
-  query: string;
-  onQuery: (v: string) => void;
-  onSearchEnter: () => void;
+  ws?: WsStatus; // tidak ada WS di halaman → badge koneksi disembunyikan (jangan klaim)
+  query?: string;
+  onQuery?: (v: string) => void;
+  onSearchEnter?: () => void;
 }) {
   const pathname = usePathname();
   const [clock, setClock] = useState<string | null>(null);
@@ -53,17 +58,21 @@ export function NavBar({
         ? { label: 'LIVE', color: 'text-up', dot: 'bg-up dot-live' }
         : ws === 'connecting'
           ? { label: 'SYNC', color: 'text-amber', dot: 'bg-amber dot-live' }
-          : { label: 'OFFLINE', color: 'text-down', dot: 'bg-down' };
+          : ws === 'closed'
+            ? { label: 'OFFLINE', color: 'text-down', dot: 'bg-down' }
+            : null;
 
   return (
-    <header className="flex h-9 shrink-0 items-stretch border-b border-edge bg-panel-2">
+    <header
+      className={`flex h-9 shrink-0 items-stretch border-b border-edge bg-panel-2 ${sticky ? 'sticky top-0 z-40' : ''}`}
+    >
       <Link
         href="/"
         className="flex shrink-0 items-center gap-2 border-r border-edge px-3 font-mono text-[13px] font-bold tracking-tight text-amber hover:text-ink"
       >
         KRIPTO<span className="text-ink">TERMINAL</span>
         <span className="hidden border border-edge px-1 py-px text-[8px] font-medium tracking-[0.14em] text-ink-3 md:inline">
-          v2
+          v3
         </span>
       </Link>
 
@@ -86,30 +95,34 @@ export function NavBar({
       </nav>
 
       <div className="ml-auto flex shrink-0 items-stretch border-l border-edge">
-        <form
-          className="hidden items-center gap-1.5 border-r border-edge px-2 md:flex"
-          onSubmit={(e) => {
-            e.preventDefault();
-            onSearchEnter();
-          }}
-        >
-          <Search size={11} className="text-ink-4" />
-          <input
-            value={query}
-            onChange={(e) => onQuery(e.target.value.toUpperCase())}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') onSearchEnter();
+        {onQuery && (
+          <form
+            className="hidden items-center gap-1.5 border-r border-edge px-2 md:flex"
+            onSubmit={(e) => {
+              e.preventDefault();
+              onSearchEnter?.();
             }}
-            placeholder="CARI SIMBOL…"
-            aria-label="Cari simbol"
-            className="w-32 bg-transparent font-mono text-[10px] tracking-[0.08em] text-ink placeholder:text-ink-4 focus:outline-none"
-          />
-        </form>
+          >
+            <Search size={11} className="text-ink-4" />
+            <input
+              value={query ?? ''}
+              onChange={(e) => onQuery(e.target.value.toUpperCase())}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') onSearchEnter?.();
+              }}
+              placeholder="CARI SIMBOL…"
+              aria-label="Cari simbol"
+              className="w-32 bg-transparent font-mono text-[10px] tracking-[0.08em] text-ink placeholder:text-ink-4 focus:outline-none"
+            />
+          </form>
+        )}
 
-        <div className={`flex items-center gap-1.5 border-r border-edge px-2.5 ${conn.color}`}>
-          <span className={`h-1.5 w-1.5 ${conn.dot}`} />
-          <span className="font-mono text-[10px] font-semibold tracking-[0.1em]">{conn.label}</span>
-        </div>
+        {conn && (
+          <div className={`flex items-center gap-1.5 border-r border-edge px-2.5 ${conn.color}`}>
+            <span className={`h-1.5 w-1.5 ${conn.dot}`} />
+            <span className="font-mono text-[10px] font-semibold tracking-[0.1em]">{conn.label}</span>
+          </div>
+        )}
 
         {demo && (
           <span className="flex items-center border-r border-edge px-2.5 font-mono text-[10px] font-semibold tracking-[0.1em] text-amber">
